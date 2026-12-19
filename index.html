@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AD-01 | Ankit Dilip — Mechatronics Engineering Portfolio 2026</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            pcb: {
+              bg: '#0D0E11',
+              surface: '#14161B',
+              card: '#191C23',
+              border: '#262A34',
+              red: '#EF4444',
+              redDark: '#991B1B',
+              silver: '#94A3B8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Deep charcoal PCB background with subtle engineering grid and trace lines */
+    body {
+      background-color: #0D0E11;
+      color: #F8FAFC;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(239, 68, 68, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 75%, rgba(148, 163, 184, 0.06) 0%, transparent 40%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    /* IC Chip 3D tilt and metallic pin styling */
+    .ic-wrapper {
+      perspective: 1000px;
+    }
+
+    .ic-body {
+      transition: transform 0.25s ease-out, box-shadow 0.3s ease;
+      box-shadow:
+        0 25px 50px -12px rgba(0, 0, 0, 0.85),
+        0 0 32px rgba(239, 68, 68, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .ic-pin {
+      background: linear-gradient(180deg, #9CA3AF 0%, #6B7280 50%, #4B5563 100%);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .ic-pin-h {
+      background: linear-gradient(90deg, #9CA3AF 0%, #6B7280 50%, #4B5563 100%);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .ic-pin:hover,
+    .ic-pin-h:hover,
+    .pin-active {
+      background: #EF4444 !important;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.9);
+    }
+
+    /* Signal trace animation for Sensor -> MCU -> Actuator diagram */
+    @keyframes pulseDot {
+      0% { left: 0%; opacity: 1; }
+      100% { left: 100%; opacity: 1; }
+    }
+
+    .signal-traveling {
+      animation: pulseDot 0.75s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    @keyframes rotorSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .actuator-spin {
+      animation: rotorSpin 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0D0E11;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #262A34;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #EF4444;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-red-500 selection:text-white overflow-x-hidden">
+
+  <!-- 1. TOP STICKY NAVIGATION BAR -->
+  <header class="sticky top-0 z-50 border-b border-pcb-border bg-pcb-bg/90 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Identity -->
+      <a href="#top" class="flex items-center gap-3 group">
+        <span class="px-2.5 py-1 rounded bg-red-500/15 border border-red-500 text-red-500 font-mono text-xs sm:text-sm font-bold tracking-wider group-hover:bg-red-500 group-hover:text-white transition-colors">
+          AD-01
+        </span>
+        <span class="font-bold tracking-wider text-sm sm:text-base text-white">
+          ANKIT DILIP
+        </span>
+      </a>
+
+      <!-- Navigation Links -->
+      <nav class="hidden md:flex items-center gap-6 font-mono text-xs text-slate-400">
+        <a href="#about" class="hover:text-red-400 transition-colors">01 / ABOUT</a>
+        <a href="#drives" class="hover:text-red-400 transition-colors">02 / DRIVES</a>
+        <a href="#pillars" class="hover:text-red-400 transition-colors">03 / PILLARS</a>
+        <a href="#roadmap" class="hover:text-red-400 transition-colors">04 / ROADMAP</a>
+      </nav>
+
+      <!-- Live Interactive RUN LOOP Toggle Button -->
+      <button
+        id="navRunLoopBtn"
+        type="button"
+        class="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-pcb-card border border-pcb-border hover:border-red-500 text-xs font-mono font-semibold text-slate-200 transition-all cursor-pointer"
+        aria-pressed="false"
+      >
+        <span id="navLoopLed" class="w-2 h-2 rounded-full bg-slate-500"></span>
+        <span id="navLoopLabel">RUN LOOP</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+
+    <!-- 2. HERO SECTION -->
+    <section class="pt-12 pb-16 md:pt-20 md:pb-24 border-b border-pcb-border/80">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+
+        <!-- Left Column: Typography & Identity -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-md bg-pcb-card border border-pcb-border font-mono text-xs sm:text-sm tracking-widest text-red-400">
+            <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+            PORTFOLIO / 2026
+          </div>
+
+          <div>
+            <h1 class="text-5xl sm:text-7xl md:text-8xl font-black tracking-tight text-white leading-[0.95]">
+              ANKIT<br />
+              <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-200 to-slate-400">DILIP</span>
+            </h1>
+            <p class="mt-4 font-mono text-sm sm:text-base md:text-lg font-semibold tracking-wider text-slate-300 uppercase">
+              MECHATRONICS ENGINEERING STUDENT
+            </p>
+          </div>
+
+          <div class="pt-2">
+            <div class="inline-block px-4 py-2.5 rounded-lg bg-pcb-surface border-l-4 border-red-500 font-mono text-xs sm:text-sm text-slate-300">
+              <span class="text-white font-bold">SMALL CHIPS. BIG IDEAS.</span>
+              <span class="text-red-500 mx-2">//</span>
+              <span>MECHATRONICS ENGINEERING</span>
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-wrap items-center gap-4">
+            <a href="#about" class="px-5 py-3 rounded-lg bg-red-500 hover:bg-red-600 text-white font-mono text-xs sm:text-sm font-bold tracking-wider transition-colors shadow-lg shadow-red-500/20">
+              EXPLORE SYSTEM &rarr;
+            </a>
+            <a href="#roadmap" class="px-5 py-3 rounded-lg bg-pcb-card hover:bg-pcb-border border border-pcb-border text-slate-200 font-mono text-xs sm:text-sm font-semibold tracking-wider transition-colors">
+              OPEN ankit_dilip.ino
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Column: Interactive AD-01 Microchip Graphic -->
+        <div class="lg:col-span-5 flex flex-col items-center justify-center">
+          <div id="icTiltZone" class="ic-wrapper relative p-7 sm:p-9 select-none">
+
+            <!-- Top Metallic Pins (6 pins) -->
+            <div class="absolute top-0 left-12 right-12 h-7 flex justify-between px-2" aria-label="Top IC pins">
+              <button type="button" data-pin="PIN 24: VCC 3.3V Regulated Power" class="ic-pin w-3.5 sm:w-4 h-full rounded-t-sm" title="PIN 24: VCC"></button>
+              <button type="button" data-pin="PIN 23: GPIO_PWM Motor Drive" class="ic-pin w-3.5 sm:w-4 h-full rounded-t-sm" title="PIN 23: PWM"></button>
+              <button type="button" data-pin="PIN 22: I2C_SCL Clock Line" class="ic-pin w-3.5 sm:w-4 h-full rounded-t-sm" title="PIN 22: SCL"></button>
+              <button type="button" data-pin="PIN 21: I2C_SDA Data Line" class="ic-pin w-3.5 sm:w-4 h-full rounded-t-sm" title="PIN 21: SDA"></button>
+              <button type="button" data-pin="PIN 20: ADC1_CH0 Analog Sense" class="ic-pin w-3.5 sm:w-4 h-full rounded-t-sm" title="PIN 20: ADC0"></button>
+              <button type="button" data-pin="PIN 19: GND Common Reference" class="ic-pin w-3.5 sm:w-4 h-full rounded-t-sm" title="PIN 19: GND"></button>
+            </div>
+
+            <!-- Bottom Metallic Pins (6 pins) -->
+            <div class="absolute bottom-0 left-12 right-12 h-7 flex justify-between px-2" aria-label="Bottom IC pins">
+              <button type="button" data-pin="PIN 07: GPIO_04 Digital I/O" class="ic-pin w-3.5 sm:w-4 h-full rounded-b-sm" title="PIN 07: GPIO4"></button>
+              <button type="button" data-pin="PIN 08: UART_TX Serial Out" class="ic-pin w-3.5 sm:w-4 h-full rounded-b-sm" title="PIN 08: TX"></button>
+              <button type="button" data-pin="PIN 09: UART_RX Serial In" class="ic-pin w-3.5 sm:w-4 h-full rounded-b-sm" title="PIN 09: RX"></button>
+              <button type="button" data-pin="PIN 10: TIMER_INT0 Control Loop" class="ic-pin w-3.5 sm:w-4 h-full rounded-b-sm" title="PIN 10: INT0"></button>
+              <button type="button" data-pin="PIN 11: SPI_MOSI Peripheral Bus" class="ic-pin w-3.5 sm:w-4 h-full rounded-b-sm" title="PIN 11: MOSI"></button>
+              <button type="button" data-pin="PIN 12: SPI_SCK Bus Clock" class="ic-pin w-3.5 sm:w-4 h-full rounded-b-sm" title="PIN 12: SCK"></button>
+            </div>
+
+            <!-- Left Metallic Pins (6 pins) -->
+            <div class="absolute left-0 top-12 bottom-12 w-7 flex flex-col justify-between py-2" aria-label="Left IC pins">
+              <button type="button" data-pin="PIN 01: RESET / EN Active-Low" class="ic-pin-h h-3.5 sm:h-4 w-full rounded-l-sm" title="PIN 01: EN"></button>
+              <button type="button" data-pin="PIN 02: IR_SENSOR Digital Input" class="ic-pin-h h-3.5 sm:h-4 w-full rounded-l-sm" title="PIN 02: IR_IN"></button>
+              <button type="button" data-pin="PIN 03: ENCODER_A Quad Feedback" class="ic-pin-h h-3.5 sm:h-4 w-full rounded-l-sm" title="PIN 03: ENC_A"></button>
+              <button type="button" data-pin="PIN 04: ENCODER_B Quad Feedback" class="ic-pin-h h-3.5 sm:h-4 w-full rounded-l-sm" title="PIN 04: ENC_B"></button>
+              <button type="button" data-pin="PIN 05: LIMIT_SW Safety Interlock" class="ic-pin-h h-3.5 sm:h-4 w-full rounded-l-sm" title="PIN 05: LIMIT"></button>
+              <button type="button" data-pin="PIN 06: AREF Sensor Reference" class="ic-pin-h h-3.5 sm:h-4 w-full rounded-l-sm" title="PIN 06: AREF"></button>
+            </div>
+
+            <!-- Right Metallic Pins (6 pins) -->
+            <div class="absolute right-0 top-12 bottom-12 w-7 flex flex-col justify-between py-2" aria-label="Right IC pins">
+              <button type="button" data-pin="PIN 18: SERVO_PWM Angle Control" class="ic-pin-h h-3.5 sm:h-4 w-full rounded-r-sm" title="PIN 18: SERVO"></button>
+              <button type="button" data-pin="PIN 17: MOTOR_IN1 H-Bridge Dir A" class="ic-pin-h h-3.5 sm:h-4 w-full rounded-r-sm" title="PIN 17: IN1"></button>
+              <button type="button" data-pin="PIN 16: MOTOR_IN2 H-Bridge Dir B" class="ic-pin-h h-3.5 sm:h-4 w-full rounded-r-sm" title="PIN 16: IN2"></button>
+              <button type="button" data-pin="PIN 15: STATUS_LED Heartbeat" class="ic-pin-h h-3.5 sm:h-4 w-full rounded-r-sm" title="PIN 15: LED"></button>
+              <button type="button" data-pin="PIN 14: WIFI_TELEMETRY Cloud Sync" class="ic-pin-h h-3.5 sm:h-4 w-full rounded-r-sm" title="PIN 14: WIFI"></button>
+              <button type="button" data-pin="PIN 13: GND Shield Ground" class="ic-pin-h h-3.5 sm:h-4 w-full rounded-r-sm" title="PIN 13: GND"></button>
+            </div>
+
+            <!-- Silicon Die Package Body -->
+            <div id="icChipBody" class="ic-body relative w-64 h-64 sm:w-72 sm:h-72 rounded-2xl bg-[#16181D] border-[3px] border-red-500 flex flex-col items-center justify-center p-6 text-center">
+              <!-- Corner Pin-1 Orientation Dimple -->
+              <div class="absolute top-4 left-4 w-5 h-5 rounded-full bg-[#090A0C] border border-slate-700/70 shadow-inner" title="Pin 1 Orientation Index"></div>
+
+              <!-- Micro-etching corner markings -->
+              <span class="absolute top-4 right-4 font-mono text-[10px] text-slate-500">REV 26.1</span>
+
+              <!-- Silkscreen Chip Label -->
+              <div class="font-mono text-5xl sm:text-6xl font-extrabold tracking-tight text-red-500 leading-none">
+                AD-01
+              </div>
+              <div class="mt-3 font-mono text-sm sm:text-base font-bold tracking-[0.2em] text-white">
+                ANKIT DILIP
+              </div>
+              <div class="mt-2 font-mono text-[11px] sm:text-xs tracking-widest text-slate-400">
+                MECHATRONICS / 1ST YR
+              </div>
+
+              <!-- Bottom Die Status Bar -->
+              <div class="absolute bottom-3.5 inset-x-4 flex items-center justify-between text-[10px] font-mono text-slate-500 border-t border-slate-800 pt-2">
+                <span>CORE: ACTIVE</span>
+                <span id="chipClockStatus" class="text-red-400">16 MHz</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Pin Telemetry Readout -->
+          <div class="mt-3 px-4 py-2 rounded-lg bg-pcb-card border border-pcb-border font-mono text-xs text-slate-300 text-center min-w-[270px]">
+            <span class="text-red-500 font-bold">[PIN PROBE]</span>
+            <span id="pinReadout" class="ml-1.5 text-slate-300">Click any IC pin to inspect signal</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 3. SECTION 01 / ABOUT & INTERACTIVE FEEDBACK LOOP -->
+    <section id="about" class="py-16 md:py-20 border-b border-pcb-border/80">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div>
+          <p class="font-mono text-xs sm:text-sm font-bold tracking-widest text-red-500 mb-2">
+            01 / ABOUT
+          </p>
+          <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white">
+            MECHATRONICS 1ST YEAR <span class="text-red-500 font-mono">//</span> MICROCONTROLLER ENTHUSIAST
+          </h2>
+        </div>
+        <span class="font-mono text-xs text-slate-400 bg-pcb-card px-3 py-1.5 rounded border border-pcb-border self-start md:self-auto">
+          MODULE: PROFILE_01
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <!-- Exact Bio Text -->
+        <div class="lg:col-span-6 rounded-2xl bg-pcb-surface border border-pcb-border p-6 sm:p-8 flex flex-col justify-between space-y-6">
+          <div class="space-y-4 text-slate-200 text-base sm:text-lg leading-relaxed">
+            <p>
+              I am a first-year Mechatronics Engineering student with a growing fascination for microcontrollers: the tiny computers that sit inside robots, machines and everyday devices and quietly make decisions.
+            </p>
+            <p class="text-slate-300">
+              Mechatronics sits where mechanics, electronics and software meet, and that mix is exactly what pulls me in. I love understanding how a small chip can read a sensor, make a choice and move something in the real world.
+            </p>
+          </div>
+
+          <div class="pt-4 border-t border-pcb-border flex items-center justify-between font-mono text-xs text-slate-400">
+            <span>AD-01 // ANKIT DILIP</span>
+            <span class="text-red-400">MECHATRONICS / 1ST YR</span>
+          </div>
+        </div>
+
+        <!-- Interactive Mini-Diagram: Sensor -> Microcontroller (AD-01) -> Actuator -->
+        <div class="lg:col-span-6 rounded-2xl bg-pcb-surface border border-pcb-border p-6 sm:p-8 flex flex-col justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <div>
+              <h3 class="font-mono text-sm font-bold text-white uppercase tracking-wider">
+                Closed-Loop Signal Simulator
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">
+                Trigger an input pulse to observe real-world actuation
+              </p>
+            </div>
+            <button
+              id="sendSignalBtn"
+              type="button"
+              class="px-4 py-2 rounded-lg bg-red-500 hover:bg-red-600 active:scale-95 text-white font-mono text-xs font-bold tracking-wider transition-all cursor-pointer shadow-md shadow-red-500/20"
+            >
+              Send Sensor Signal
+            </button>
+          </div>
+
+          <!-- Hardware Nodes & Animated Traces -->
+          <div class="my-auto py-4">
+            <div class="grid grid-cols-1 sm:grid-cols-7 items-center gap-3">
+              <!-- Node 1: Sensor -->
+              <div id="nodeSensor" class="sm:col-span-2 rounded-xl bg-pcb-card border border-pcb-border p-4 text-center transition-all">
+                <div class="font-mono text-[10px] text-slate-400 mb-1">INPUT</div>
+                <div class="font-mono text-sm font-bold text-white">SENSOR</div>
+                <div id="sensorValText" class="font-mono text-[11px] text-slate-400 mt-1">STATE: IDLE</div>
+              </div>
+
+              <!-- Trace 1 -->
+              <div class="sm:col-span-1 flex items-center justify-center">
+                <div class="relative w-full h-1.5 bg-pcb-border rounded-full overflow-hidden hidden sm:block">
+                  <div id="trace1Pulse" class="hidden absolute top-0 w-4 h-full bg-red-500 rounded-full shadow-[0_0_8px_#EF4444]"></div>
+                </div>
+                <span class="sm:hidden font-mono text-red-500 text-xs">&darr; DATA</span>
+              </div>
+
+              <!-- Node 2: Microcontroller AD-01 -->
+              <div id="nodeMcu" class="sm:col-span-1.5 sm:col-span-1 rounded-xl bg-pcb-card border-2 border-red-500/70 p-4 text-center transition-all">
+                <div class="font-mono text-[10px] text-red-400 mb-1">MCU</div>
+                <div class="font-mono text-sm font-extrabold text-white">AD-01</div>
+                <div id="mcuValText" class="font-mono text-[10px] text-slate-400 mt-1">READY</div>
+              </div>
+
+              <!-- Trace 2 -->
+              <div class="sm:col-span-1 flex items-center justify-center">
+                <div class="relative w-full h-1.5 bg-pcb-border rounded-full overflow-hidden hidden sm:block">
+                  <div id="trace2Pulse" class="hidden absolute top-0 w-4 h-full bg-red-500 rounded-full shadow-[0_0_8px_#EF4444]"></div>
+                </div>
+                <span class="sm:hidden font-mono text-red-500 text-xs">&darr; PWM</span>
+              </div>
+
+              <!-- Node 3: Actuator -->
+              <div id="nodeActuator" class="sm:col-span-2 rounded-xl bg-pcb-card border border-pcb-border p-4 text-center transition-all">
+                <div class="font-mono text-[10px] text-slate-400 mb-1">OUTPUT</div>
+                <div class="flex items-center justify-center gap-1.5">
+                  <svg id="actuatorGear" class="w-4 h-4 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                  </svg>
+                  <span class="font-mono text-sm font-bold text-white">ACTUATOR</span>
+                </div>
+                <div id="actuatorValText" class="font-mono text-[11px] text-slate-400 mt-1">ANGLE: 0&deg;</div>
+              </div>
+            </div>
+
+            <!-- Feedback Return Line -->
+            <div class="mt-4 px-3 py-2 rounded-lg bg-pcb-bg border border-pcb-border/80 flex items-center justify-between font-mono text-[11px]">
+              <span class="text-slate-400">&larr; CLOSED-LOOP FEEDBACK TELEMETRY</span>
+              <span id="loopLogText" class="text-slate-300">Waiting for sensor trigger...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SECTION 02 / WHAT DRIVES ME -->
+    <section id="drives" class="py-16 md:py-20 border-b border-pcb-border/80">
+      <div class="rounded-2xl bg-gradient-to-br from-pcb-surface to-pcb-card border border-pcb-border p-8 sm:p-12 relative overflow-hidden">
+        <!-- Decorative Corner Accent -->
+        <div class="absolute top-0 right-0 w-32 h-32 bg-red-500/5 rounded-bl-full pointer-events-none"></div>
+
+        <p class="font-mono text-xs sm:text-sm font-bold tracking-widest text-red-500 mb-4">
+          02 / WHAT DRIVES ME
+        </p>
+
+        <blockquote class="text-xl sm:text-2xl md:text-3xl font-semibold text-white leading-snug max-w-4xl">
+          &ldquo;Curiosity first. I like taking a problem, breaking it into small parts, and working out how a few lines of code and a handful of components can solve it. Every working circuit teaches me something, and every broken one teaches me more.&rdquo;
+        </blockquote>
+
+        <div class="mt-8 flex items-center gap-3 font-mono text-xs sm:text-sm text-slate-400">
+          <span class="w-8 h-0.5 bg-red-500"></span>
+          <span class="text-slate-200 font-semibold">Ankit Dilip</span>
+          <span>// 1/2</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. SECTION: MECHATRONICS, IN MY WORDS ("HOW I SEE IT") -->
+    <section id="pillars" class="py-16 md:py-20 border-b border-pcb-border/80">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div>
+          <p class="font-mono text-xs sm:text-sm font-bold tracking-widest text-red-500 mb-2">
+            HOW I SEE IT
+          </p>
+          <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white">
+            MECHATRONICS, IN MY WORDS
+          </h2>
+        </div>
+        <span class="font-mono text-xs text-slate-400">
+          SELECT A SUBSYSTEM CARD TO INSPECT
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Pillar 01: MECHANICS -->
+        <button
+          type="button"
+          data-pillar="01"
+          class="pillar-card text-left rounded-2xl bg-pcb-surface border border-pcb-border hover:border-red-500/80 p-6 transition-all flex flex-col justify-between group cursor-pointer focus:outline-none focus:ring-2 focus:ring-red-500"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <span class="font-mono text-2xl font-extrabold text-red-500">01</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-pcb-card text-slate-400 group-hover:text-white">KINEMATICS</span>
+            </div>
+            <h3 class="font-mono text-lg font-bold text-white tracking-wide mb-3 group-hover:text-red-400 transition-colors">
+              MECHANICS
+            </h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Structures, motion and the forces that make a machine move.
+            </p>
+          </div>
+          <div class="mt-6 pt-3 border-t border-pcb-border/70 font-mono text-[11px] text-slate-500 group-hover:text-slate-300">
+            SUBSYSTEM_01 // ACTIVE
+          </div>
+        </button>
+
+        <!-- Pillar 02: ELECTRONICS -->
+        <button
+          type="button"
+          data-pillar="02"
+          class="pillar-card text-left rounded-2xl bg-pcb-surface border border-pcb-border hover:border-red-500/80 p-6 transition-all flex flex-col justify-between group cursor-pointer focus:outline-none focus:ring-2 focus:ring-red-500"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <span class="font-mono text-2xl font-extrabold text-red-500">02</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-pcb-card text-slate-400 group-hover:text-white">HARDWARE</span>
+            </div>
+            <h3 class="font-mono text-lg font-bold text-white tracking-wide mb-3 group-hover:text-red-400 transition-colors">
+              ELECTRONICS
+            </h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Circuits, power and sensors that give a machine its senses.
+            </p>
+          </div>
+          <div class="mt-6 pt-3 border-t border-pcb-border/70 font-mono text-[11px] text-slate-500 group-hover:text-slate-300">
+            SUBSYSTEM_02 // ACTIVE
+          </div>
+        </button>
+
+        <!-- Pillar 03: SOFTWARE -->
+        <button
+          type="button"
+          data-pillar="03"
+          class="pillar-card text-left rounded-2xl bg-pcb-surface border border-pcb-border hover:border-red-500/80 p-6 transition-all flex flex-col justify-between group cursor-pointer focus:outline-none focus:ring-2 focus:ring-red-500"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <span class="font-mono text-2xl font-extrabold text-red-500">03</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-pcb-card text-slate-400 group-hover:text-white">FIRMWARE</span>
+            </div>
+            <h3 class="font-mono text-lg font-bold text-white tracking-wide mb-3 group-hover:text-red-400 transition-colors">
+              SOFTWARE
+            </h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Code that turns raw readings into decisions.
+            </p>
+          </div>
+          <div class="mt-6 pt-3 border-t border-pcb-border/70 font-mono text-[11px] text-slate-500 group-hover:text-slate-300">
+            SUBSYSTEM_03 // ACTIVE
+          </div>
+        </button>
+
+        <!-- Pillar 04: CONTROL -->
+        <button
+          type="button"
+          data-pillar="04"
+          class="pillar-card text-left rounded-2xl bg-pcb-surface border border-pcb-border hover:border-red-500/80 p-6 transition-all flex flex-col justify-between group cursor-pointer focus:outline-none focus:ring-2 focus:ring-red-500"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <span class="font-mono text-2xl font-extrabold text-red-500">04</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-pcb-card text-slate-400 group-hover:text-white">FEEDBACK</span>
+            </div>
+            <h3 class="font-mono text-lg font-bold text-white tracking-wide mb-3 group-hover:text-red-400 transition-colors">
+              CONTROL
+            </h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Closing the loop, so a machine can check itself and correct itself.
+            </p>
+          </div>
+          <div class="mt-6 pt-3 border-t border-pcb-border/70 font-mono text-[11px] text-slate-500 group-hover:text-slate-300">
+            SUBSYSTEM_04 // ACTIVE
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 6. SECTION 03 / WHERE I AM HEADED & INTERACTIVE ARDUINO TERMINAL -->
+    <section id="roadmap" class="py-16 md:py-20">
+      <div class="mb-10">
+        <p class="font-mono text-xs sm:text-sm font-bold tracking-widest text-red-500 mb-2">
+          03 / WHERE I AM HEADED
+        </p>
+        <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white">
+          EXECUTION ROADMAP &amp; FIRMWARE LOOP
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+        <!-- Left: 4 Roadmap Milestones -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="rounded-xl bg-pcb-surface border border-pcb-border p-5 flex items-start gap-4 hover:border-slate-600 transition-colors">
+            <span class="px-2.5 py-1 rounded bg-red-500/15 border border-red-500/40 font-mono text-xs font-bold text-red-400">01</span>
+            <p class="text-slate-200 text-sm sm:text-base font-medium leading-relaxed">
+              Go deeper into microcontrollers and embedded programming.
+            </p>
+          </div>
+
+          <div class="rounded-xl bg-pcb-surface border border-pcb-border p-5 flex items-start gap-4 hover:border-slate-600 transition-colors">
+            <span class="px-2.5 py-1 rounded bg-red-500/15 border border-red-500/40 font-mono text-xs font-bold text-red-400">02</span>
+            <p class="text-slate-200 text-sm sm:text-base font-medium leading-relaxed">
+              Build projects where sensors, motors and code work together.
+            </p>
+          </div>
+
+          <div class="rounded-xl bg-pcb-surface border border-pcb-border p-5 flex items-start gap-4 hover:border-slate-600 transition-colors">
+            <span class="px-2.5 py-1 rounded bg-red-500/15 border border-red-500/40 font-mono text-xs font-bold text-red-400">03</span>
+            <p class="text-slate-200 text-sm sm:text-base font-medium leading-relaxed">
+              Learn from every build, especially the ones that do not work first time.
+            </p>
+          </div>
+
+          <div class="rounded-xl bg-pcb-surface border border-pcb-border p-5 flex items-start gap-4 hover:border-slate-600 transition-colors">
+            <span class="px-2.5 py-1 rounded bg-red-500/15 border border-red-500/40 font-mono text-xs font-bold text-red-400">04</span>
+            <p class="text-slate-200 text-sm sm:text-base font-medium leading-relaxed">
+              Share what I learn with other people who are just starting out.
+            </p>
+          </div>
+        </div>
+
+        <!-- Right: Styled Arduino IDE Code Block & Serial Monitor -->
+        <div class="lg:col-span-6 rounded-2xl bg-[#111318] border border-pcb-border overflow-hidden shadow-2xl">
+          <!-- IDE Top Window Bar -->
+          <div class="px-4 py-3 bg-pcb-card border-b border-pcb-border flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-red-500"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+              <span class="ml-2 font-mono text-xs font-bold text-slate-200">ankit_dilip.ino</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                id="copyCodeBtn"
+                type="button"
+                class="px-3 py-1.5 rounded bg-pcb-surface hover:bg-pcb-border border border-pcb-border font-mono text-xs text-slate-300 transition-colors cursor-pointer"
+              >
+                Copy Code
+              </button>
+              <button
+                id="compileRunBtn"
+                type="button"
+                class="px-3 py-1.5 rounded bg-red-500 hover:bg-red-600 font-mono text-xs font-bold text-white transition-colors cursor-pointer"
+              >
+                Compile &amp; Run Serial Monitor
+              </button>
+            </div>
+          </div>
+
+          <!-- Syntax-Highlighted Arduino Code -->
+          <div class="p-5 sm:p-6 font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto bg-[#0D0E11]">
+<pre id="arduinoSourceCode" class="text-slate-200"><code><span class="text-red-400">void</span> <span class="text-sky-400 font-semibold">setup</span>() {
+  <span class="text-amber-300">learn</span>(<span class="text-emerald-400">"mechatronics"</span>);
+  <span class="text-amber-300">explore</span>(<span class="text-emerald-400">"microcontrollers"</span>);
+}
+
+<span class="text-red-400">void</span> <span class="text-sky-400 font-semibold">loop</span>() {
+  <span class="text-amber-300">build</span>();
+  <span class="text-amber-300">test</span>();
+  <span class="text-amber-300">repeat</span>();
+}</code></pre>
+          </div>
+
+          <!-- Simulated Serial Monitor Drawer -->
+          <div class="border-t border-pcb-border bg-[#090A0D]">
+            <div class="px-4 py-2 bg-pcb-surface border-b border-pcb-border/70 flex items-center justify-between font-mono text-[11px] text-slate-400">
+              <span>SERIAL MONITOR // 115200 BAUD</span>
+              <button id="clearSerialBtn" type="button" class="hover:text-red-400 transition-colors cursor-pointer">
+                CLEAR
+              </button>
+            </div>
+            <div id="serialOutput" class="p-4 font-mono text-xs text-slate-300 h-36 overflow-y-auto space-y-1.5">
+              <div class="text-slate-500">// Click "Compile &amp; Run Serial Monitor" or "RUN LOOP" to execute ankit_dilip.ino</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 7. FOOTER -->
+  <footer class="border-t border-pcb-border bg-pcb-surface/60">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div>
+        <p class="font-mono text-base sm:text-lg font-extrabold tracking-wider text-white">
+          SMALL CHIPS. <span class="text-red-500">BIG IDEAS.</span>
+        </p>
+        <p class="font-mono text-xs text-slate-400 mt-1">
+          ANKIT DILIP // MECHATRONICS ENGINEERING // PORTFOLIO 2026
+        </p>
+      </div>
+
+      <div class="font-mono text-xs text-slate-500">
+        AD-01 &bull; 2/2
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Hardware Logic -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Interactive 3D Tilt & Pin Probe on AD-01 Microchip
+      const icTiltZone = document.getElementById('icTiltZone');
+      const icChipBody = document.getElementById('icChipBody');
+      const pinButtons = document.querySelectorAll('[data-pin]');
+      const pinReadout = document.getElementById('pinReadout');
+
+      if (icTiltZone && icChipBody) {
+        icTiltZone.addEventListener('mousemove', (e) => {
+          const rect = icTiltZone.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          icChipBody.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg)`;
+        });
+
+        icTiltZone.addEventListener('mouseleave', () => {
+          icChipBody.style.transform = 'rotateY(0deg) rotateX(0deg)';
+        });
+      }
+
+      pinButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          pinButtons.forEach((p) => p.classList.remove('pin-active'));
+          btn.classList.add('pin-active');
+          pinReadout.textContent = btn.getAttribute('data-pin');
+          pinReadout.classList.remove('text-slate-300');
+          pinReadout.classList.add('text-white');
+        });
+      });
+
+      // 2. Closed-Loop Sensor -> AD-01 -> Actuator Simulator
+      const sendSignalBtn = document.getElementById('sendSignalBtn');
+      const nodeSensor = document.getElementById('nodeSensor');
+      const nodeMcu = document.getElementById('nodeMcu');
+      const nodeActuator = document.getElementById('nodeActuator');
+      const sensorValText = document.getElementById('sensorValText');
+      const mcuValText = document.getElementById('mcuValText');
+      const actuatorValText = document.getElementById('actuatorValText');
+      const trace1Pulse = document.getElementById('trace1Pulse');
+      const trace2Pulse = document.getElementById('trace2Pulse');
+      const actuatorGear = document.getElementById('actuatorGear');
+      const loopLogText = document.getElementById('loopLogText');
+
+      let isSimulating = false;
+      let cycleAngle = 0;
+
+      if (sendSignalBtn) {
+        sendSignalBtn.addEventListener('click', () => {
+          if (isSimulating) return;
+          isSimulating = true;
+          sendSignalBtn.disabled = true;
+          sendSignalBtn.classList.add('opacity-60');
+
+          // Step 1: Sensor triggered
+          nodeSensor.classList.add('border-red-500');
+          sensorValText.textContent = 'STATE: TRIGGERED (1)';
+          sensorValText.classList.replace('text-slate-400', 'text-red-400');
+          loopLogText.textContent = '1. Sensor reading captured...';
+
+          trace1Pulse.classList.remove('hidden');
+          trace1Pulse.classList.add('signal-traveling');
+
+          // Step 2: AD-01 MCU processes decision
+          setTimeout(() => {
+            trace1Pulse.classList.add('hidden');
+            trace1Pulse.classList.remove('signal-traveling');
+            nodeMcu.classList.add('shadow-[0_0_20px_rgba(239,68,68,0.45)]');
+            mcuValText.textContent = 'EXEC: PWM_OUT';
+            mcuValText.classList.replace('text-slate-400', 'text-red-400');
+            loopLogText.textContent = '2. AD-01 computing control output...';
+
+            trace2Pulse.classList.remove('hidden');
+            trace2Pulse.classList.add('signal-traveling');
+          }, 700);
+
+          // Step 3: Actuator moves in the real world
+          setTimeout(() => {
+            trace2Pulse.classList.add('hidden');
+            trace2Pulse.classList.remove('signal-traveling');
+            cycleAngle = (cycleAngle + 90) % 360;
+            nodeActuator.classList.add('border-red-500');
+            actuatorGear.classList.add('actuator-spin', 'text-red-500');
+            actuatorValText.textContent = `ANGLE: ${cycleAngle}°`;
+            actuatorValText.classList.replace('text-slate-400', 'text-red-400');
+            loopLogText.textContent = `3. Actuator moved to ${cycleAngle}° — Loop closed.`;
+          }, 1400);
+
+          // Reset node highlights
+          setTimeout(() => {
+            nodeSensor.classList.remove('border-red-500');
+            sensorValText.textContent = 'STATE: IDLE';
+            sensorValText.classList.replace('text-red-400', 'text-slate-400');
+
+            nodeMcu.classList.remove('shadow-[0_0_20px_rgba(239,68,68,0.45)]');
+            mcuValText.textContent = 'READY';
+            mcuValText.classList.replace('text-red-400', 'text-slate-400');
+
+            nodeActuator.classList.remove('border-red-500');
+            actuatorGear.classList.remove('actuator-spin', 'text-red-500');
+            actuatorValText.classList.replace('text-red-400', 'text-slate-400');
+
+            isSimulating = false;
+            sendSignalBtn.disabled = false;
+            sendSignalBtn.classList.remove('opacity-60');
+          }, 2400);
+        });
+      }
+
+      // 3. Pillar Card Interactive Focus Selection
+      const pillarCards = document.querySelectorAll('.pillar-card');
+      pillarCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          pillarCards.forEach((c) => {
+            c.classList.remove('border-red-500', 'bg-pcb-card');
+            c.classList.add('border-pcb-border', 'bg-pcb-surface');
+          });
+          card.classList.remove('border-pcb-border', 'bg-pcb-surface');
+          card.classList.add('border-red-500', 'bg-pcb-card');
+        });
+      });
+
+      // 4. Arduino Code Copy & Serial Monitor Execution (plus Nav RUN LOOP sync)
+      const copyCodeBtn = document.getElementById('copyCodeBtn');
+      const compileRunBtn = document.getElementById('compileRunBtn');
+      const clearSerialBtn = document.getElementById('clearSerialBtn');
+      const serialOutput = document.getElementById('serialOutput');
+      const navRunLoopBtn = document.getElementById('navRunLoopBtn');
+      const navLoopLed = document.getElementById('navLoopLed');
+      const navLoopLabel = document.getElementById('navLoopLabel');
+
+      const rawSketch = `void setup() {\n  learn("mechatronics");\n  explore("microcontrollers");\n}\n\nvoid loop() {\n  build();\n  test();\n  repeat();\n}`;
+
+      if (copyCodeBtn) {
+        copyCodeBtn.addEventListener('click', () => {
+          const tempArea = document.createElement('textarea');
+          tempArea.value = rawSketch;
+          document.body.appendChild(tempArea);
+          tempArea.select();
+          document.execCommand('copy');
+          document.body.removeChild(tempArea);
+
+          const originalText = copyCodeBtn.textContent;
+          copyCodeBtn.textContent = 'Copied!';
+          copyCodeBtn.classList.add('text-emerald-400', 'border-emerald-500');
+          setTimeout(() => {
+            copyCodeBtn.textContent = originalText;
+            copyCodeBtn.classList.remove('text-emerald-400', 'border-emerald-500');
+          }, 1600);
+        });
+      }
+
+      let loopInterval = null;
+      let loopCount = 0;
+
+      function appendSerialLine(text, colorClass = 'text-slate-300') {
+        const line = document.createElement('div');
+        line.className = colorClass;
+        line.textContent = text;
+        serialOutput.appendChild(line);
+        serialOutput.scrollTop = serialOutput.scrollHeight;
+      }
+
+      function startSerialLoop() {
+        if (loopInterval) return;
+        loopCount = 0;
+        serialOutput.innerHTML = '';
+
+        // Update nav toggle state
+        navRunLoopBtn.setAttribute('aria-pressed', 'true');
+        navRunLoopBtn.classList.add('border-red-500', 'text-white');
+        navLoopLed.classList.remove('bg-slate-500');
+        navLoopLed.classList.add('bg-red-500', 'animate-ping');
+        navLoopLabel.textContent = 'LOOP RUNNING';
+        compileRunBtn.textContent = 'Stop Serial Loop';
+
+        appendSerialLine('[Compiler] Compiling ankit_dilip.ino for AD-01...', 'text-slate-400');
+        setTimeout(() => {
+          appendSerialLine('> setup(): learning mechatronics...', 'text-emerald-400');
+        }, 350);
+        setTimeout(() => {
+          appendSerialLine('> exploring microcontrollers...', 'text-sky-400');
+        }, 700);
+
+        loopInterval = setInterval(() => {
+          loopCount += 1;
+          appendSerialLine(`> loop[${loopCount}]: build() -> test() -> repeat()`, 'text-slate-200');
+        }, 1150);
+      }
+
+      function stopSerialLoop() {
+        if (!loopInterval) return;
+        clearInterval(loopInterval);
+        loopInterval = null;
+
+        navRunLoopBtn.setAttribute('aria-pressed', 'false');
+        navRunLoopBtn.classList.remove('border-red-500', 'text-white');
+        navLoopLed.classList.remove('bg-red-500', 'animate-ping');
+        navLoopLed.classList.add('bg-slate-500');
+        navLoopLabel.textContent = 'RUN LOOP';
+        compileRunBtn.textContent = 'Compile & Run Serial Monitor';
+        appendSerialLine('[System] Execution paused by user.', 'text-red-400');
+      }
+
+      if (compileRunBtn) {
+        compileRunBtn.addEventListener('click', () => {
+          if (loopInterval) {
+            stopSerialLoop();
+          } else {
+            startSerialLoop();
+          }
+        });
+      }
+
+      if (navRunLoopBtn) {
+        navRunLoopBtn.addEventListener('click', () => {
+          const roadmapSection = document.getElementById('roadmap');
+          if (!loopInterval) {
+            if (roadmapSection) {
+              roadmapSection.scrollIntoView({ behavior: 'smooth' });
+            }
+            startSerialLoop();
+          } else {
+            stopSerialLoop();
+          }
+        });
+      }
+
+      if (clearSerialBtn) {
+        clearSerialBtn.addEventListener('click', () => {
+          stopSerialLoop();
+          serialOutput.innerHTML = '<div class="text-slate-500">// Serial buffer cleared.</div>';
+        });
+      }
+    });
+  </script>
+</body>
+</html>
